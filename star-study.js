@@ -392,6 +392,7 @@ byId('study-flip').addEventListener('click', flipStudy);
 byId('study-restart').addEventListener('click', startStudy);
 byId('study-match').addEventListener('click', () => {
   topic.value = studyGroup.topic;
+  matchSelection = null;
   scopes.match = new Set([studyGroup]);
   filters.match = 'all';
   activateMode('match', false);

@@ -23,19 +23,19 @@
 <script defer src="deck-photo.js?v=3"></script>
 <script defer src="unit6-repair.js?v=1"></script>
 <script defer src="custom-decks.js?v=9"></script>
-<script defer src="accumulator.js?v=studio5"></script>
+<script defer src="accumulator.js?v=studio6"></script>
 <script defer src="sentence-quiz.js?v=decks1"></script>
-<link rel="stylesheet" href="star-study.css?v=panels1">
+<link rel="stylesheet" href="star-study.css?v=match-picker">
 <link rel="stylesheet" href="orbit.css?v=1">
 <script defer src="pronunciation.js?v=1"></script>
 <script defer src="pronunciation-audit.js?v=1"></script>
 <script defer src="studio-audio.js?v=localvoice1"></script>
 <script defer src="learning-progress.js?v=2"></script>
-<script defer src="star-study.js?v=dictionary1"></script>
+<script defer src="star-study.js?v=match-picker"></script>
 <script defer src="filter-panels.js?v=multideck1"></script>
 <link rel="stylesheet" href="spatial.css?v=studio4">
 <script defer src="backup-validation.js?v=2"></script>
-<script defer src="spatial.js?v=library2"></script>
+<script defer src="spatial.js?v=match-picker"></script>
 <script defer src="practice-sessions.js?v=1"></script>
 <link rel="stylesheet" href="luminous.css?v=2">
 <script defer src="luminous.js?v=orbit5"></script>
@@ -303,6 +303,24 @@
 <section class="card" id="match" hidden aria-label="配对">
 <div class="panel-heading match-heading"><div><span class="eyebrow">MATCH ROUND</span><h2>英汉配对</h2></div><span class="scope-chip" id="match-range"></span></div>
 <p class="muted">先选英文，再选对应的中文。</p>
+<details id="match-picker" class="match-picker">
+  <summary>选择要配对的词</summary>
+  <div class="match-picker-controls">
+    <label>按分组查看<select id="match-picker-group"><option value="">当前选中的全部词库</option></select></label>
+    <label>搜索词汇<input type="search" id="match-picker-search" placeholder="英文或中文释义"></label>
+  </div>
+  <div class="match-picker-actions">
+    <button type="button" id="match-picker-select">勾选当前筛选的词</button>
+    <button type="button" id="match-picker-clear">取消全部勾选</button>
+  </div>
+  <p id="match-picker-status" class="muted" role="status"></p>
+  <div id="match-picker-list" class="match-picker-list" role="group" aria-label="配对候选词"></div>
+  <button type="button" id="match-picker-more" hidden>显示更多</button>
+  <div class="match-picker-actions">
+    <button type="button" class="primary" id="match-picker-apply">用所选词开始</button>
+    <button type="button" id="match-picker-default">按原练习范围出题</button>
+  </div>
+</details>
 <div class="pair-labels"><span>EN · 单词</span><span>中 · 释义</span></div>
 <div class="pairs"><div id="english" aria-label="英文选项"></div><div id="chinese" aria-label="中文选项"></div></div>
 <p class="feedback" id="match-feedback" aria-live="polite"></p><button class="primary" id="new-round">换一轮</button>
@@ -396,5 +414,5 @@
 </dialog>
 <footer>词头按雅思词汇 PDF 的 22 个主题整理。站内释义与音标来自 <a href="https://github.com/skywind3000/ECDICT">ECDICT</a>（<a href="ECDICT-LICENSE.txt">MIT</a>），查词数据经 <a href="https://github.com/imfiiish/wordlists">Wordlists</a> 整理（<a href="dictionary/LICENSE.txt">MIT</a>）。部分例句来自 <a href="https://tatoeba.org/">Tatoeba</a>（<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>），示例词录音来自 <a href="dictionary/audio/LICENSE.txt">Endict</a>。星星保存在当前浏览器。</footer>
 </main></div>
-  <span class="release-version">版本 v2.4.0</span>
+  <span class="release-version">版本 v2.4.1</span>
 </body></html>

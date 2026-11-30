@@ -20,6 +20,7 @@ for (const word of words) {
 }
 const scopes = { match: new Set(), spell: new Set() };
 const scopeInputs = new Map();
+let matchSelection = null;
 const progressBase = 'word-accumulator.progress.v1';
 const progressKey = deckStorageKey(progressBase);
 const sourceProgressKeys = new Set(selectedDeckIds.map(id => storageKeyForDeck(progressBase, id)));
@@ -74,6 +75,7 @@ for (const [name, batches] of groupsByTopic) {
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.addEventListener('change', () => {
+      if (mode === 'match') matchSelection = null;
       const scope = scopes[mode];
       if (input.checked) scope.add(batch);
       else scope.delete(batch);
@@ -93,6 +95,7 @@ function visibleBatches() {
 }
 
 function scopedWords() {
+  if (mode === 'match' && matchSelection) return [...matchSelection];
   const scope = scopes[mode];
   if (scope?.size) return [...scope].flatMap(batch => batch.words);
   return topic.value ? visibleBatches().flatMap(batch => batch.words) : words;
@@ -115,6 +118,7 @@ function pool() {
 }
 
 byId('scope-clear').addEventListener('click', () => {
+  if (mode === 'match') matchSelection = null;
   scopes[mode].clear();
   spellingQueue = [];
   refresh(false);
@@ -316,7 +320,8 @@ function startMatch() {
     round.push(word);
     if (round.length === (Number(byId('match-size')?.value) || 10)) break;
   }
-  byId('match-range').textContent = scopeLabel(scopes.match) + ' · 本轮 ' + round.length + ' 对';
+  const range = matchSelection ? '自选 ' + matchSelection.size + ' 词' : scopeLabel(scopes.match);
+  byId('match-range').textContent = range + ' · 本轮 ' + round.length + ' 对';
   selected = null;
   matched = new Set();
   const mistakes = new Set();
@@ -541,6 +546,7 @@ filter.addEventListener('change', () => {
 for (const control of document.querySelectorAll('[data-review]')) {
   control.addEventListener('click', () => {
     const nextMode = control.dataset.review;
+    if (nextMode === 'match' && mode !== 'match') matchSelection = null;
     scopes[nextMode] = new Set(scopes[mode]);
     filters[nextMode] = 'wrong';
     activateMode(nextMode, false);
@@ -557,6 +563,7 @@ window.addEventListener('storage', event => {
 });
 
 topic.addEventListener('change', () => {
+  if (mode === 'match') matchSelection = null;
   scopes[mode]?.clear();
   spellingQueue = [];
   byId('word-list').scrollTop = 0;
@@ -566,4 +573,95 @@ search.addEventListener('input', () => {
   byId('word-list').scrollTop = 0;
   renderList();
 });
+function setupMatchPicker() {
+  const picker = byId('match-picker');
+  if (!picker) return;
+  const group = byId('match-picker-group');
+  const search = byId('match-picker-search');
+  const list = byId('match-picker-list');
+  const more = byId('match-picker-more');
+  const bulk = byId('match-picker-select');
+  const clear = byId('match-picker-clear');
+  const apply = byId('match-picker-apply');
+  const batches = [...groupsByTopic.values()].flat();
+  const chosen = new Set();
+  const pageSize = 60;
+  let filtered = [];
+  let limit = pageSize;
+  for (const [index, batch] of batches.entries()) {
+    group.add(new Option(batch.topic + ' · 第 ' + batch.number + ' 组', String(index)));
+  }
+
+  function updateCount() {
+    apply.disabled = !chosen.size;
+    clear.disabled = !chosen.size;
+    bulk.disabled = !filtered.length;
+    byId('match-picker-status').textContent =
+      `已选 ${chosen.size} 词 · 当前列表 ${filtered.length} 词`;
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const candidates = group.value ? batches[Number(group.value)].words : words;
+    filtered = candidates.filter(word => word.meaning &&
+      (word.term.toLowerCase().includes(query) || word.meaning.toLowerCase().includes(query)));
+    list.replaceChildren(...filtered.slice(0, limit).map(word => {
+      const row = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = chosen.has(word);
+      check.addEventListener('change', () => {
+        if (check.checked) chosen.add(word);
+        else chosen.delete(word);
+        updateCount();
+      });
+      const label = document.createElement('span');
+      const term = document.createElement('strong');
+      term.lang = 'en';
+      term.textContent = word.term;
+      const meaning = document.createElement('small');
+      meaning.textContent = word.meaning + (studyOrigins.size ? ' · ' + word.topic : '');
+      label.append(term, meaning);
+      row.append(check, label);
+      return row;
+    }));
+    more.hidden = filtered.length <= limit;
+    updateCount();
+  }
+
+  function filterChanged() {
+    limit = pageSize;
+    list.scrollTop = 0;
+    render();
+  }
+
+  picker.addEventListener('toggle', () => {
+    if (!picker.open) return;
+    chosen.clear();
+    matchSelection?.forEach(word => chosen.add(word));
+    filterChanged();
+  });
+  group.addEventListener('change', filterChanged);
+  search.addEventListener('input', filterChanged);
+  more.addEventListener('click', () => { limit += pageSize; render(); });
+  bulk.addEventListener('click', () => { filtered.forEach(word => chosen.add(word)); render(); });
+  clear.addEventListener('click', () => { chosen.clear(); render(); });
+  apply.addEventListener('click', () => {
+    if (!chosen.size) return;
+    matchSelection = new Set(chosen);
+    filters.match = 'all';
+    byId('word-filter').value = 'all';
+    picker.open = false;
+    refresh(false);
+    byId('english').firstElementChild?.focus({ preventScroll: true });
+  });
+  byId('match-picker-default').addEventListener('click', () => {
+    matchSelection = null;
+    picker.open = false;
+    refresh(false);
+    picker.querySelector('summary').focus();
+  });
+}
+
+setupMatchPicker();
 byId('new-round').addEventListener('click', startMatch);

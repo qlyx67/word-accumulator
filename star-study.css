@@ -285,3 +285,16 @@ dialog::backdrop { background: #080d0bbd }
 .filter-panel-option-text small { color: var(--muted); font-size: .72rem; }
 .filter-panel .filter-panel-check { color: var(--accent); }
 .filter-panel-empty { padding: 7px; color: var(--muted); font-size: .83rem; }
+
+.match-picker { margin: 12px 0 18px; padding: 0 12px; border-radius: 12px; background: #ffffff0b; }
+.match-picker summary { cursor: pointer; color: var(--accent); font-weight: 650; padding: 12px 0; min-height: 44px; }
+.match-picker[open] { padding-bottom: 12px; }
+.match-picker-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 10px; }
+.match-picker-controls label { display: grid; gap: 4px; min-width: 0; font-size: .85rem; }
+.match-picker-controls :is(select, input) { width: 100%; min-height: 44px; min-width: 0; font-size: 1rem; }
+.match-picker-list { max-height: 17rem; overflow: auto; overscroll-behavior: contain; }
+.match-picker-list label { display: flex; gap: 10px; align-items: center; padding: 6px; min-height: 44px; cursor: pointer; }
+.match-picker-list input { flex: none; width: 18px; height: 18px; }
+.match-picker-list strong, .match-picker-list small { display: block; overflow-wrap: anywhere; }
+.match-picker-list small { color: var(--muted); }
+.match-picker-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
