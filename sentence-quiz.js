@@ -30,13 +30,15 @@ const sentenceKey = deckStorageKey('word-accumulator.sentence-mistakes.v1');
 const sentenceOptionsKey = deckStorageKey('word-accumulator.sentence-options.v1');
 
 function loadSentenceOptions() {
-  try { return JSON.parse(localStorage.getItem(sentenceOptionsKey)) || {}; }
-  catch { return {}; }
+  try { return Object.assign(Object.create(null), JSON.parse(localStorage.getItem(sentenceOptionsKey))); }
+  catch { return Object.create(null); }
 }
 let sentenceMistakes = loadSentenceMistakes();
 let sentenceQuestion;
 let sentenceQueue = [];
 let sentenceReview = false;
+const sentenceAnswered = new Set();
+const sentenceAppearances = new Map();
 
 function loadSentenceMistakes() {
   try {
@@ -68,16 +70,24 @@ function openSentencePractice(review, specific) {
 
 function nextSentence() {
   const bank = sentenceReview ? sentenceQuestions.filter(item => sentenceMistakes.has(item.id)) : sentenceQuestions;
+  const history = loadSentenceOptions();
   if (!sentenceQueue.length) {
-    sentenceQueue = shuffle(bank);
+    const appearances = question => (sentenceAppearances.get(question) || 0) + Number(Object.hasOwn(history, question.id));
+    sentenceQueue = shuffle(bank).sort((a, b) => appearances(b) - appearances(a));
     if (sentenceQueue.length > 1 && sentenceQueue.at(-1) === sentenceQuestion) {
       sentenceQueue.unshift(sentenceQueue.pop());
     }
   }
   sentenceQuestion = sentenceQueue.pop();
   const question = sentenceQuestion;
+  const scope = activeDeck?.name || '内置句子题';
+  const renderProgress = () => {
+    const completed = bank.filter(item => sentenceAnswered.has(item)).length;
+    byId('quiz-mode').textContent = '范围 · ' + scope + (sentenceReview ? ' · 错题' : '') +
+      ' · 本次已练 ' + completed + ' / ' + bank.length + ' 题';
+  };
   byId('quiz-prompt').textContent = question?.sentence || (sentenceReview ? '错题本里还没有句子题。' : '当前词库需要至少 4 个有释义的词，且至少一个例句中含有完整词条。');
-  byId('quiz-mode').textContent = sentenceReview ? '正在重做句子错题' : '正在练习句子选词';
+  renderProgress();
   byId('quiz-all').hidden = !sentenceReview;
   byId('quiz-explanation').hidden = true;
   byId('quiz-next').hidden = true;
@@ -85,7 +95,7 @@ function nextSentence() {
   const options = byId('quiz-options');
   options.replaceChildren();
   if (!question) return;
-  const history = loadSentenceOptions();
+  sentenceAppearances.set(question, (sentenceAppearances.get(question) || 0) + 1);
   const previous = new Set(Array.isArray(history[question.id]) ? history[question.id].slice(0, 3) : []);
   const fresh = shuffle(question.decoys.filter(([term]) => !previous.has(term)));
   const seen = shuffle(question.decoys.filter(([term]) => previous.has(term)));
@@ -96,6 +106,8 @@ function nextSentence() {
   options.replaceChildren(...choices.map(([term]) => {
     const control = button(term, () => {
       const correct = term === question.id;
+      sentenceAnswered.add(question);
+      renderProgress();
       for (const option of options.children) {
         option.disabled = true;
         if (option.textContent === question.id) option.classList.add('quiz-correct');

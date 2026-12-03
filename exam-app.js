@@ -735,8 +735,11 @@ function StudyPackWorkspace(root) {
   }
   function renderQuestion() {
     stopSpeech(); const { s, task, item, q } = current();
-    $('practice-name').textContent = active.name; $('practice-count').textContent = `${Math.min(s.index + 1, s.tasks.length)} / ${s.tasks.length}`;
-    $('practice-meter').max = s.tasks.length; $('practice-meter').value = s.index;
+    const scope = s.mode === 'retry' ? '本轮错题' : s.mode === 'today' ? '今日计划' : C.labels[s.mode];
+    const completed = s.answers.filter(Boolean).length;
+    $('pack-practice-scope').textContent = ['范围', active.name, scope].filter(Boolean).join(' · ');
+    $('practice-count').textContent = `已练 ${completed} / ${s.tasks.length} 题`;
+    $('practice-meter').max = s.tasks.length; $('practice-meter').value = completed;
     if (s.index >= s.tasks.length) return renderResult();
     $('question-card').hidden = false; $('session-result').hidden = true;
     if (!q) { notice('这道题的内容已被修改，请返回学习包重新开始。'); return; }

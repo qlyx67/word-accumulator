@@ -22,8 +22,8 @@
 <script defer src="word-audit.js"></script>
 <script defer src="deck-photo.js?v=3"></script>
 <script defer src="custom-decks.js?v=9"></script>
-<script defer src="accumulator.js?v=browse-keys"></script>
-<script defer src="sentence-quiz.js?v=decks1"></script>
+<script defer src="accumulator.js?v=practice-coverage"></script>
+<script defer src="sentence-quiz.js?v=practice-coverage"></script>
 <link rel="stylesheet" href="star-study.css?v=panels1">
 <link rel="stylesheet" href="orbit.css?v=1">
 <script defer src="pronunciation.js?v=1"></script>
@@ -118,7 +118,7 @@
 <p class="feedback" id="match-feedback" aria-live="polite"></p><button class="primary" id="new-round">换一轮</button>
 </section>
 <section class="card" id="spell" hidden aria-label="拼写">
-<div class="panel-heading"><span class="eyebrow">SPELLING</span><h2>看释义拼单词</h2></div><p id="spell-clue"></p><p class="muted" id="spell-hint"></p>
+<div class="panel-heading"><span class="eyebrow">SPELLING</span><h2>看释义拼单词</h2></div><p class="tag" id="spell-range"></p><p class="tag" id="spell-classic-progress"></p><p id="spell-clue"></p><p class="muted" id="spell-hint"></p>
 <form id="spell-form">
 <label class="spell-input"><span class="letters" id="typed-letters" aria-hidden="true"></span><input id="answer" aria-label="英文拼写" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div id="correction" hidden><p class="answer-label">正确拼写（逐字对照）</p><div class="letters" id="correct-letters"></div></div>

@@ -23,8 +23,8 @@
 <script defer src="deck-photo.js?v=3"></script>
 <script defer src="unit6-repair.js?v=1"></script>
 <script defer src="custom-decks.js?v=9"></script>
-<script defer src="accumulator.js?v=browse-keys"></script>
-<script defer src="sentence-quiz.js?v=decks1"></script>
+<script defer src="accumulator.js?v=practice-coverage"></script>
+<script defer src="sentence-quiz.js?v=practice-coverage"></script>
 <link rel="stylesheet" href="star-study.css?v=match-picker">
 <link rel="stylesheet" href="orbit.css?v=1">
 <script defer src="pronunciation.js?v=1"></script>
@@ -36,18 +36,18 @@
 <link rel="stylesheet" href="spatial.css?v=studio4">
 <script defer src="backup-validation.js?v=2"></script>
 <script defer src="spatial.js?v=match-picker"></script>
-<script defer src="practice-sessions.js?v=1"></script>
+<script defer src="practice-sessions.js?v=practice-coverage"></script>
 <link rel="stylesheet" href="luminous.css?v=2">
 <script defer src="luminous.js?v=orbit5"></script>
 <link rel="stylesheet" href="personal-learning.css?v=5">
 <script defer src="word-dictionary.js?v=2"></script>
-<script defer src="personal-learning.js?v=6"></script>
-<script defer src="exam-core.js?v=library1"></script>
+<script defer src="personal-learning.js?v=practice-coverage"></script>
+<script defer src="exam-core.js?v=practice-coverage"></script>
 <script defer src="exam-store.js?v=1"></script>
 <script defer src="exam-ocr.js?v=3"></script>
 <script defer src="vocabulary-library.js?v=2"></script>
 <script defer src="deepseek-import.js?v=2"></script>
-<script defer src="exam-app.js?v=deepseek3"></script>
+<script defer src="exam-app.js?v=practice-coverage"></script>
 <script defer src="exam-entry.js?v=deepseek1"></script>
   <link rel="stylesheet" href="release-version.css?v=2.2.0">
 </head>
@@ -146,7 +146,8 @@
     </section>
     <section id="view-pack" class="view" hidden><div id="pack-detail"></div></section>
     <section id="view-practice" class="view" hidden>
-      <div class="practice-top"><button class="back-link" id="leave-practice">← 保存并返回</button><span id="practice-name"></span><span id="practice-count"></span></div><progress id="practice-meter" max="10" value="0" aria-label="本轮练习进度"></progress>
+      <div class="practice-top"><button class="back-link" id="leave-practice">← 保存并返回</button><span id="practice-count"></span></div><progress id="practice-meter" max="10" value="0" aria-label="本轮练习进度"></progress>
+      <p id="pack-practice-scope" class="muted"></p>
       <div id="question-card" class="question-card"><div class="question-eyebrow"><span id="question-type" class="eyebrow"></span><button class="text-button" id="question-source">查看来源 ↗</button></div><div id="listen-area" hidden><button class="listen-button" id="listen-play" aria-label="播放听写发音">♪</button><p>点击播放，可重复听</p></div><p id="question-prompt" class="question-prompt" lang="en"></p><p id="question-clue" class="question-clue"></p><div id="speech-line" class="speech-line"><button id="question-play" class="text-button">♪ 朗读原句</button><span id="speech-status" role="status"></span><div class="accent-control"><button data-accent="en-GB" aria-pressed="false">英音</button><button data-accent="en-US" aria-pressed="true">美音</button></div></div><form id="answer-form"><label id="answer-label" for="practice-answer">你的答案</label><textarea id="practice-answer" rows="2" maxlength="1500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="先回忆，再写下答案"></textarea><div class="answer-actions"><button type="button" class="text-button" id="reveal-answer">暂时不会，看答案</button><button type="submit" class="primary" id="check-answer">检查答案 ↵</button></div></form><div id="answer-feedback" role="status" hidden></div><div id="self-review" hidden><p>表达不同也可以正确。请核对否定、数量、时间和主客体，再判断意思是否一致。</p><label class="check"><input id="remember-alternative" type="checkbox"> 保存这次表达为可接受答案</label><div class="actions"><button id="self-wrong">还需复习</button><button id="self-correct" class="primary">意思一致</button></div></div><button id="next-question" class="primary full" hidden>下一题 →</button></div><div id="session-result" class="panel result-panel" hidden></div>
     </section>
   <dialog id="source-dialog" class="source-dialog"><div class="dialog-head"><div><p class="eyebrow">回到原文，找回语境</p><h2 id="source-title">原始资料</h2></div><button class="icon-button" id="source-close" aria-label="关闭来源">×</button></div><div id="source-content"></div></dialog>
@@ -326,7 +327,7 @@
 <p class="feedback" id="match-feedback" aria-live="polite"></p><button class="primary" id="new-round">换一轮</button>
 </section>
 <section class="card" id="spell" hidden aria-label="拼写">
-<div class="panel-heading"><span class="eyebrow">SPELLING</span><h2>看释义拼单词</h2></div><p id="spell-clue"></p><p class="muted" id="spell-hint"></p>
+<div class="panel-heading"><span class="eyebrow">SPELLING</span><h2>看释义拼单词</h2></div><p class="tag" id="spell-range"></p><p id="spell-clue"></p><p class="muted" id="spell-hint"></p>
 <form id="spell-form">
 <label class="spell-input"><span class="letters" id="typed-letters" aria-hidden="true"></span><input id="answer" aria-label="英文拼写" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div id="correction" hidden><p class="answer-label">正确拼写（逐字对照）</p><div class="letters" id="correct-letters"></div></div>

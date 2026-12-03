@@ -57,9 +57,12 @@ function readProgress() {
 let activeWord;
 let mode = 'browse';
 let round = [];
+const matchAppearances = new Map();
 let selected = null;
 let matched = new Set();
 let spellingQueue = [];
+const spellingAppearances = new Map();
+const classicSpellingAnswers = new Set();
 let question;
 let checked = false;
 
@@ -298,9 +301,8 @@ function feedback(id, message, style = '') {
 }
 
 function startMatch() {
-  const previous = new Set(round);
-  const candidates = shuffle(pool().filter(word => word.meaning));
-  let ordered = [...candidates.filter(word => !previous.has(word)), ...candidates.filter(word => previous.has(word))];
+  const orderedByCoverage = practiceOrder(pool().filter(word => word.meaning), 'match', matchAppearances, new Set(round));
+  let ordered = orderedByCoverage;
   if (filters.match === 'mixed') {
     const wrong = ordered.filter(wasWrong);
     const other = ordered.filter(word => !wasWrong(word));
@@ -320,10 +322,14 @@ function startMatch() {
     round.push(word);
     if (round.length === (Number(byId('match-size')?.value) || 10)) break;
   }
-  const range = matchSelection ? '自选 ' + matchSelection.size + ' 词' : scopeLabel(scopes.match);
-  byId('match-range').textContent = range + ' · 本轮 ' + round.length + ' 对';
+  for (const word of round) markPracticeAppearance(matchAppearances, word);
+  const range = practiceRange('match');
+  const renderProgress = () => {
+    byId('match-range').textContent = range + ' · 本轮已配对 ' + matched.size + ' / ' + round.length + ' 对';
+  };
   selected = null;
   matched = new Set();
+  renderProgress();
   const mistakes = new Set();
   let newStars = 0;
   const left = new Map();
@@ -355,6 +361,7 @@ function startMatch() {
       }
       flashMatch(left.get(word), right.get(word));
       matched.add(word);
+      renderProgress();
       const earnsStar = !mistakes.has(word) && !earned(word).match;
       recordAttempt([word], 'match', false, earnsStar);
       if (earnsStar) newStars++;
@@ -387,12 +394,13 @@ function startMatch() {
 
 function nextSpelling(focus = true) {
   if (!spellingQueue.length) {
-    spellingQueue = shuffle(pool().filter(word => word.meaning));
+    spellingQueue = practiceOrder(pool().filter(word => word.meaning), 'spell', spellingAppearances, new Set([question])).reverse();
     if (spellingQueue.length > 1 && spellingQueue.at(-1) === question) {
       spellingQueue.unshift(spellingQueue.pop());
     }
   }
   question = spellingQueue.pop();
+  if (question) markPracticeAppearance(spellingAppearances, question);
   checked = false;
   byId('submit').disabled = !question;
   byId('answer').disabled = !question;
@@ -415,6 +423,16 @@ function nextSpelling(focus = true) {
   byId('submit').textContent = '提交';
   feedback('spell-feedback', '');
   if (focus) answer.focus();
+}
+
+function markPracticeAppearance(appearances, word) {
+  appearances.set(word, (appearances.get(word) || 0) + 1);
+}
+
+function practiceOrder(entries, skill, appearances, recent) {
+  const count = word => (appearances.get(word) || 0) + Number(Boolean(earned(word)[skill + 'Tried']));
+  return shuffle(entries).sort((a, b) =>
+    count(a) - count(b) || Number(recent.has(a)) - Number(recent.has(b)));
 }
 
 function drawSpelling(reveal = false) {
@@ -461,6 +479,10 @@ byId('spell-form').addEventListener('submit', event => {
   answer.readOnly = true;
   const correct = value === question.term.toLowerCase().replace(/[^a-z]/g, '');
   recordAttempt([question], 'spell', !correct, correct);
+  if (byId('spell-classic-progress')) {
+    classicSpellingAnswers.add(question);
+    showClassicSpellingProgress();
+  }
   if (typeof LearningProgress !== 'undefined') LearningProgress.record(question,correct?3:1,'spell');
   drawSpelling(!correct);
   byId('correction').hidden = correct;
@@ -477,6 +499,29 @@ function scopeLabel(scope) {
   }
   if (scope?.size) return '已选 ' + scope.size + ' 组';
   return topic.value || '全部主题';
+}
+
+function practiceRange(skill) {
+  const scope = scopes[skill];
+  const groups = new Map();
+  for (const batch of scope) {
+    if (!groups.has(batch.topic)) groups.set(batch.topic, []);
+    groups.get(batch.topic).push(batch.number);
+  }
+  const range = skill === 'match' && matchSelection
+    ? '自选 ' + matchSelection.size + ' 词'
+    : [...groups].map(([name, numbers]) => name + ' 第 ' + numbers.sort((a, b) => a - b).join('、') + ' 组').join('，')
+      || topic.value || '全部分组';
+  const label = filterOptions[skill].find(([value]) => value === filters[skill])?.[1];
+  return '范围 · ' + [activeDeck?.name || '雅思词汇', range, filters[skill] !== 'all' && label].filter(Boolean).join(' · ');
+}
+
+function showClassicSpellingProgress() {
+  const progress = byId('spell-classic-progress');
+  if (progress) {
+    const completed = scopedWords().filter(word => classicSpellingAnswers.has(word)).length;
+    progress.textContent = '本次在当前范围已练 ' + completed + ' 词';
+  }
 }
 
 const studioModes = {
@@ -498,7 +543,12 @@ function refresh(focusSpelling = true) {
   updateProgress();
   if (mode === 'browse') renderList();
   if (mode === 'match') startMatch();
-  if (mode === 'spell') { nextSpelling(focusSpelling); document.dispatchEvent(new Event('exercise-reset')); }
+  if (mode === 'spell') {
+    byId('spell-range').textContent = practiceRange('spell');
+    showClassicSpellingProgress();
+    nextSpelling(focusSpelling);
+    document.dispatchEvent(new Event('exercise-reset'));
+  }
   document.dispatchEvent(new Event('study-controls-updated'));
 }
 

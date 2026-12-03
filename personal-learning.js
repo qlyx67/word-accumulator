@@ -42,6 +42,8 @@
   let step = 0;
   let passed = 0;
   let submitted = false;
+  const translationSeen = { en: new Set(), zh: new Set() };
+  const lastTranslation = {};
   let noticeTimer;
 
   function readList(key) {
@@ -537,7 +539,10 @@
 
   function startRound() {
     const complete = savedSentences().filter(item => item.en && item.zh);
-    queue = shuffle(reviewOnly ? complete.filter(item => item.wrong?.[direction]) : complete);
+    const seen = translationSeen[direction];
+    queue = shuffle(reviewOnly ? complete.filter(item => item.wrong?.[direction]) : complete)
+      .sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)) ||
+        Number(a.id === lastTranslation[direction]) - Number(b.id === lastTranslation[direction]));
     step = 0;
     passed = 0;
     roundDirty = false;
@@ -550,6 +555,11 @@
     answer.readOnly = false;
     byId('translation-form').querySelector('button').hidden = false;
     byId('translation-result').hidden = true;
+    const item = queue[step];
+    if (item) {
+      translationSeen[direction].add(item.id);
+      lastTranslation[direction] = item.id;
+    }
     showTranslation();
   }
 
@@ -569,7 +579,7 @@
     byId('translation-empty').hidden = !empty;
     byId('translation-add').hidden = !empty || reviewOnly;
     byId('translation-done').hidden = !done;
-    byId('translation-progress').textContent = item ? `${reviewOnly ? '重练错句 · ' : ''}${step + 1} / ${queue.length}` : '';
+    byId('translation-progress').textContent = `范围 · ${reviewOnly ? '收藏错句' : '收藏句子'} · ${directionLabel(direction)} · 本轮已练 ${step} / ${queue.length} 句`;
     if (empty) {
       byId('translation-empty').textContent = reviewOnly ? '这个方向没有待重练的句子。' : '收藏一个句子，补齐中英译文后就可以开始。';
     } else if (done) {

@@ -140,7 +140,12 @@
     return { selected, due: due.length, fresh: fresh.length, newTarget, doneToday, capacity, remaining, overload: due.length + newTarget > capacity, complete: all.length > 0 && !due.length && !fresh.length, total: all.length };
   }
   function session(pack, mode, now = Date.now()) {
-    const list = mode === 'today' ? plan(pack, now).selected : ordered(pack, tasks(pack).filter(t => t.mode === mode));
+    const list = mode === 'today' ? plan(pack, now).selected : tasks(pack).filter(t => t.mode === mode)
+      .sort((a, b) => {
+        const first = pack.progress[a.key], second = pack.progress[b.key];
+        return Number(Boolean(first)) - Number(Boolean(second)) ||
+          (first?.last || 0) - (second?.last || 0);
+      });
     return { id: uid(), index: 0, tasks: list.slice(0, 10), answers: [], revealed: false, input: '', started: now, mode };
   }
   function validatePack(input) {
