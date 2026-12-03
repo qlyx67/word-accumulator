@@ -573,6 +573,48 @@ search.addEventListener('input', () => {
   byId('word-list').scrollTop = 0;
   renderList();
 });
+
+document.addEventListener('keydown', event => {
+  const { key, target } = event;
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key) ||
+      mode !== 'browse' || (document.body.dataset.view && document.body.dataset.view !== 'browse') ||
+      event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      target.closest('input, textarea, select, [contenteditable], summary, a') ||
+      document.querySelector('dialog[open]')) return;
+
+  const list = byId('word-list');
+  const controls = [...list.querySelectorAll('button[aria-pressed]')];
+  const current = target.closest('#word-list button') || list.querySelector('button[aria-pressed="true"]');
+  if (!current) return;
+
+  event.preventDefault();
+  let next;
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    next = controls[controls.indexOf(current) + (key === 'ArrowLeft' ? -1 : 1)];
+  } else {
+    // Use the rendered rows so reflow, search results and group headings need no special cases.
+    const origin = current.getBoundingClientRect();
+    let rowDistance = Infinity;
+    let columnDistance = Infinity;
+    for (const control of controls) {
+      const position = control.getBoundingClientRect();
+      const vertical = (position.top - origin.top) * (key === 'ArrowUp' ? -1 : 1);
+      const horizontal = Math.abs(position.left - origin.left);
+      if (vertical > 0 && (vertical < rowDistance || (vertical === rowDistance && horizontal < columnDistance))) {
+        next = control;
+        rowDistance = vertical;
+        columnDistance = horizontal;
+      }
+    }
+  }
+
+  if (next) {
+    next.click();
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
+});
+
 function setupMatchPicker() {
   const picker = byId('match-picker');
   if (!picker) return;
