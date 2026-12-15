@@ -16,6 +16,9 @@ let selectedDeckIds = [''];
 try {
   const saved = JSON.parse(localStorage.getItem(deckListKey));
   if (Array.isArray(saved)) decks = saved.filter(item => item?.id && item.name && item.words?.length);
+  if (saved === null || (Array.isArray(saved) && saved.length === decks.length)) {
+    installUnit7Vocabulary(decks, localStorage, deckListKey);
+  }
 } catch {}
 try { repairUnit6Deck(decks, localStorage, deckListKey); } catch {}
 try {
