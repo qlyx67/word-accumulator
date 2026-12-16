@@ -269,6 +269,14 @@ dialog::backdrop { background: #080d0bbd }
   background: #1e2b23; box-shadow: 0 13px 32px #080d0abb;
 }
 .filter-panel.opens-up { top: auto; bottom: calc(100% + 7px); }
+#studio-library #deck-select-panel {
+  position: static;
+  max-height: min(340px, 55vh);
+  margin-top: 7px;
+  box-shadow: none;
+}
+#studio-library #deck-select-panel > button { flex-shrink: 0; margin: 0; }
+body.focus-study[data-mode="study"] #studio-library .study-controls { display: block; }
 .filter-panel-title { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .06em; padding: 0 5px; }
 .filter-panel-search { width: 100%; min-width: 0; padding: 6px 9px; }
 .filter-panel-options { overflow: auto; overscroll-behavior: contain; display: grid; gap: 4px; min-height: 0; padding: 2px; }

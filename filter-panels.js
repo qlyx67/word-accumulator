@@ -93,6 +93,7 @@ function buildFilterPanel(select, title, detailForOption = () => '', multi = nul
   }
 
   function placePanel() {
+    if (panel.matches('#studio-library #deck-select-panel')) return;
     const bounds = trigger.getBoundingClientRect();
     const below = window.innerHeight - bounds.bottom - 12;
     const above = bounds.top - 12;
@@ -208,7 +209,9 @@ function buildFilterPanel(select, title, detailForOption = () => '', multi = nul
     else rows[Math.min(rows.length - 1, Math.max(index, 0))]?.focus();
   });
   wrapper.addEventListener('focusout', event => {
-    if (!wrapper.contains(event.relatedTarget)) close(false);
+    // Safari can blur the focused control before a clicked button receives its click.
+    // Outside pointer events are handled independently below.
+    if (event.relatedTarget && !wrapper.contains(event.relatedTarget)) close(false);
   });
   document.addEventListener('pointerdown', event => {
     if (!wrapper.contains(event.target)) close(false);
