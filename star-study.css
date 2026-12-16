@@ -112,6 +112,8 @@ kbd { display: inline-grid; place-items: center; width: 19px; height: 19px; bord
 .toolbar .filter-control { margin-right: auto }
 .toolbar select { color: #edf2e9; max-width: 100% }
 .word-stars { color: var(--gold); white-space: nowrap }
+.word-star-earned { color: #ffd15a; text-shadow: 0 0 7px #ffae3966; }
+.word-star-pending { color: #a2a9b5; }
 .scope-picker { padding-block: 11px; margin-bottom: 12px }
 .scope-picker summary { cursor: pointer }
 .scope-picker p { margin-top: 8px }

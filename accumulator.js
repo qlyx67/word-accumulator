@@ -152,9 +152,22 @@ function earned(word) {
   return records[wordKey(word)] || {};
 }
 
-function starLabel(word) {
+function wordStars(word) {
   const record = earned(word);
-  return (record.match ? '★' : '☆') + (record.spell ? '★' : '☆');
+  const group = document.createElement('span');
+  group.className = 'word-stars';
+  group.setAttribute('role', 'img');
+  group.setAttribute('aria-label', [
+    '配对' + (record.match ? '已点亮' : '未点亮'),
+    '拼写' + (record.spell ? '已点亮' : '未点亮'),
+  ].join('，'));
+  for (const earnedStar of [record.match, record.spell]) {
+    const star = document.createElement('span');
+    star.className = earnedStar ? 'word-star-earned' : 'word-star-pending';
+    star.textContent = earnedStar ? '★' : '☆';
+    group.append(star);
+  }
+  return group;
 }
 
 function isMastered(word) {
@@ -254,7 +267,9 @@ function showWord(word) {
     source.removeAttribute('href');
     source.textContent = '';
   }
-  byId('detail-stars').textContent = word ? starLabel(word) + '　配对 / 拼写' : '';
+  const detailStars = byId('detail-stars');
+  detailStars.replaceChildren();
+  if (word) detailStars.append(wordStars(word), '　配对 / 拼写');
 }
 
 function renderList() {
@@ -283,10 +298,7 @@ function renderList() {
       });
       control.setAttribute('aria-pressed', String(word === activeWord));
       if (word === activeWord) current = control;
-      const status = document.createElement('span');
-      status.className = 'word-stars';
-      status.textContent = starLabel(word);
-      control.append(status);
+      control.append(wordStars(word));
       items.push(control);
     }
   }

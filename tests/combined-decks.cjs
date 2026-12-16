@@ -27,7 +27,7 @@ test('two libraries with the same word keep separate progress and save back to t
   vm.runInContext(init +
     between('const progressBase', 'const filter =') +
     between('let records =', 'let activeWord;') +
-    between('function wordKey', 'function starLabel') +
+    between('function wordKey', 'function wordStars') +
     between('function recordAttempt', 'function renderWrongWords') +
     fs.readFileSync('learning-progress.js','utf8'),context);
   const actual = vm.runInContext('({ids:selectedDeckIds, keys:words.map(wordKey), first:earned(words[0]), second:earned(words[1])})',context);
